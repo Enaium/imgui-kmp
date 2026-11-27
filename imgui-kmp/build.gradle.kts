@@ -729,6 +729,11 @@ val buildWasmImgui = tasks.register<Exec>("buildWasmImgui") {
             // outputs must not be treated as sources of this task.
             exclude("jvm/**")
         },
+        // The CMake project compiles the vendored submodules, so their sources
+        // must invalidate this task too (jni/ alone misses imgui bumps).
+        fileTree(rootProject.file("includes")) {
+            include("**/*.h", "**/*.hpp", "**/*.c", "**/*.cpp")
+        },
     )
     outputs.file(File(wasmNativeOutput, "libimgui.a"))
 }
