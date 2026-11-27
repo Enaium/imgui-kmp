@@ -121,15 +121,13 @@ val copyWasmAssets by tasks.registering {
     description = "Copies the imgui and SDL Emscripten runtime into the web resources"
     dependsOn(":imgui-kmp:assembleWasmAssets", ":kotlinWasmNpmInstall")
     val imguiAssets = rootProject.layout.projectDirectory.dir("imgui-kmp/build/wasm/assets")
-    // The JS plugin's npm workspace layout moves @enaium/sdl-kmp around, so
-    // resolve the runtime files by name.
-    val sdlAssets = rootProject.fileTree(rootProject.layout.buildDirectory.dir("wasm")) {
-        include("**/node_modules/@enaium/sdl-kmp/sdl_kmp_glue.js")
-        include("**/node_modules/@enaium/sdl-kmp/sdl_wasm.js")
-        include("**/node_modules/@enaium/sdl-kmp/sdl_wasm.wasm")
-    }
     val output = layout.buildDirectory.dir("generated/wasmResources")
+    inputs.dir(imguiAssets)
     outputs.dir(output)
+    // The npm package is resolved at execution time (its workspace layout
+    // varies), so a runtime read of build/wasm must not be treated as an
+    // implicit dependency on other projects' webpack outputs.
+    outputs.upToDateWhen { false }
     doLast {
         val dir = output.get().asFile
         // Rebuild from scratch so a missing package cannot leave stale assets.
@@ -139,8 +137,15 @@ val copyWasmAssets by tasks.registering {
             from(imguiAssets)
             into(dir)
         }
+        val npmRoot = rootProject.layout.buildDirectory.dir("wasm").get().asFile
+        val pkgJson = rootProject.fileTree(npmRoot) {
+            include("**/node_modules/@enaium/sdl-kmp/package.json")
+        }.files.firstOrNull { !it.absolutePath.contains("/node_modules/@enaium/sdl-kmp/node_modules/") }
+            ?: error("npm package @enaium/sdl-kmp is not installed (run :kotlinWasmNpmInstall)")
         copy {
-            from(sdlAssets.files.groupBy { it.name }.map { it.value.first() })
+            from(pkgJson.parentFile) {
+                include("*.js", "*.wasm")
+            }
             into(dir)
         }
     }

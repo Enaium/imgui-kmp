@@ -7,8 +7,8 @@ maven-publish = "0.37.0"
 sdl-kmp = "1.0.14-fixed.3.4.18"
 # The browser runtime ships as an npm package (@enaium/sdl-kmp).
 sdl-kmp-npm = "1.0.14-fixed.3.4.18"
-sdl-image-kmp = "3.4.8.2"
-sdl-image-kmp-npm = "3.4.8-2"
+sdl-image-kmp = "1.0.2-fixed.3.4.8"
+sdl-image-kmp-npm = "1.0.2-fixed.3.4.8"
 kotlinx-browser = "0.5.0"
 
 [libraries]

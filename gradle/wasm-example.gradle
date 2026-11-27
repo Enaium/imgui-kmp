@@ -48,11 +48,13 @@ def copyWasmAssets = tasks.register("copyWasmAssets") {
     description = "Copies the imgui and SDL Emscripten runtime into the web resources"
     dependsOn(":imgui-kmp:assembleWasmAssets", ":kotlinWasmNpmInstall")
     def imguiAssets = rootProject.layout.projectDirectory.dir("imgui-kmp/build/wasm/assets")
-    def sdlAssets = rootProject.layout.buildDirectory.dir("wasm/node_modules/@enaium/sdl-kmp")
     def output = layout.buildDirectory.dir("generated/wasmResources")
     inputs.dir(imguiAssets)
-    inputs.files(sdlAssets)
     outputs.dir(output)
+    // The npm packages are resolved at execution time (their workspace layout
+    // varies), so a runtime read of build/wasm must not be treated as an
+    // implicit dependency on the other projects' webpack outputs.
+    outputs.upToDateWhen { false }
     doLast {
         def dir = output.get().asFile
         // Rebuild from scratch so a missing package cannot leave stale assets.
@@ -62,13 +64,27 @@ def copyWasmAssets = tasks.register("copyWasmAssets") {
             from(imguiAssets)
             into(dir)
         }
+        def npmRoot = rootProject.layout.buildDirectory.dir("wasm").get().asFile
+        def resolve = { String artifact ->
+            def pkgJson = fileTree(npmRoot) {
+                include "**/node_modules/${artifact}/package.json"
+            }.files.find { !it.absolutePath.contains("/node_modules/${artifact}/node_modules/") }
+            if (pkgJson == null) {
+                throw new GradleException("npm package ${artifact} is not installed (run :kotlinWasmNpmInstall)")
+            }
+            pkgJson.parentFile
+        }
         copy {
-            from(sdlAssets.files.groupBy { it.name }.collect { _, v -> v.first() })
+            from(resolve("@enaium/sdl-kmp")) {
+                include "*.js", "*.wasm"
+            }
             into(dir)
         }
         if (extraNpm != null) {
             copy {
-                from(rootProject.layout.buildDirectory.dir("wasm/node_modules/" + extraNpm))
+                from(resolve(extraNpm)) {
+                    include "*.js", "*.wasm"
+                }
                 into(dir)
             }
         }

@@ -11,7 +11,7 @@ plugins {
 // this module, the second to the imgui submodule (bump both by hand).
 allprojects {
     group = "cn.enaium.imgui"
-    version = "1.0.17-fixed.1.93.0"
+    version = "1.0.18-fixed.1.93.1"
 }
 
 // ==================== Submodule patches ====================
