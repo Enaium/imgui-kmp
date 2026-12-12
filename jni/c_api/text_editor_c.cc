@@ -36,19 +36,21 @@ namespace {
     // (TextEditor (Johan Goossens) keeps the classes at global scope as of
     // v1.92.9, so `TextEditor` resolves globally below.)
 
+    // v1.93.1 replaced the Language enum with a name-keyed registry
+    // (TextEditor::LookupLanguage); the C enum stays stable for consumers.
     const TextEditor::Language* language_of_kind(int kind) {
         switch (kind) {
-            case te_language_c: return TextEditor::Language::C();
-            case te_language_cpp: return TextEditor::Language::Cpp();
-            case te_language_cs: return TextEditor::Language::Cs();
-            case te_language_angelscript: return TextEditor::Language::AngelScript();
-            case te_language_lua: return TextEditor::Language::Lua();
-            case te_language_python: return TextEditor::Language::Python();
-            case te_language_glsl: return TextEditor::Language::Glsl();
-            case te_language_hlsl: return TextEditor::Language::Hlsl();
-            case te_language_json: return TextEditor::Language::Json();
-            case te_language_markdown: return TextEditor::Language::Markdown();
-            case te_language_sql: return TextEditor::Language::Sql();
+            case te_language_c: return TextEditor::LookupLanguage("C");
+            case te_language_cpp: return TextEditor::LookupLanguage("C++");
+            case te_language_cs: return TextEditor::LookupLanguage("C#");
+            case te_language_angelscript: return TextEditor::LookupLanguage("AngelScript");
+            case te_language_lua: return TextEditor::LookupLanguage("Lua");
+            case te_language_python: return TextEditor::LookupLanguage("Python");
+            case te_language_glsl: return TextEditor::LookupLanguage("GLSL");
+            case te_language_hlsl: return TextEditor::LookupLanguage("HLSL");
+            case te_language_json: return TextEditor::LookupLanguage("JSON");
+            case te_language_markdown: return TextEditor::LookupLanguage("Markdown");
+            case te_language_sql: return TextEditor::LookupLanguage("SQL");
             default: return nullptr;
         }
     }
@@ -524,13 +526,13 @@ char* te_get_word_at_mouse_pos(te_editor* editor, float x, float y) {
 }
 void te_find_word_start(te_editor* editor, uint64_t line, uint64_t index, bool whole_word, uint64_t* out_line, uint64_t* out_index) {
     TextEditor::DocPos p{static_cast<size_t>(line), static_cast<size_t>(index)};
-    const auto r = reinterpret_cast<TextEditor*>(editor)->FindWordStart(p, whole_word);
+    const auto r = reinterpret_cast<TextEditor*>(editor)->FindWordStart(p);
     if (out_line != nullptr) *out_line = r.line;
     if (out_index != nullptr) *out_index = r.index;
 }
 void te_find_word_end(te_editor* editor, uint64_t line, uint64_t index, bool whole_word, uint64_t* out_line, uint64_t* out_index) {
     TextEditor::DocPos p{static_cast<size_t>(line), static_cast<size_t>(index)};
-    const auto r = reinterpret_cast<TextEditor*>(editor)->FindWordEnd(p, whole_word);
+    const auto r = reinterpret_cast<TextEditor*>(editor)->FindWordEnd(p);
     if (out_line != nullptr) *out_line = r.line;
     if (out_index != nullptr) *out_index = r.index;
 }
@@ -629,8 +631,8 @@ void te_set_show_pan_scroll_indicator_enabled(te_editor* editor, bool value) { r
 bool te_is_show_pan_scroll_indicator_enabled(te_editor* editor) { return reinterpret_cast<TextEditor*>(editor)->IsShowPanScrollIndicatorEnabled(); }
 void te_set_minimap_columns(te_editor* editor, uint64_t value) { reinterpret_cast<TextEditor*>(editor)->SetMiniMapColumns(value); }
 uint64_t te_get_minimap_columns(te_editor* editor) { return reinterpret_cast<TextEditor*>(editor)->GetMiniMapColumns(); }
-void te_set_line_number_left_margin(te_editor* editor, uint64_t value) { reinterpret_cast<TextEditor*>(editor)->SetLineNumberLeftMargin(value); }
-uint64_t te_get_line_number_left_margin(te_editor* editor) { return reinterpret_cast<TextEditor*>(editor)->GetLineNumberLeftMargin(); }
+void te_set_line_number_left_margin(te_editor* editor, uint64_t value) { reinterpret_cast<TextEditor*>(editor)->SetLeftMargin(value); }
+uint64_t te_get_line_number_left_margin(te_editor* editor) { return reinterpret_cast<TextEditor*>(editor)->GetLeftMargin(); }
 void te_set_decoration_left_margin(te_editor* editor, uint64_t value) { reinterpret_cast<TextEditor*>(editor)->SetDecorationLeftMargin(value); }
 uint64_t te_get_decoration_left_margin(te_editor* editor) { return reinterpret_cast<TextEditor*>(editor)->GetDecorationLeftMargin(); }
 void te_set_line_break_config(te_editor* editor, const char* break_after, const char* break_before, bool use_unicode_annex14) {

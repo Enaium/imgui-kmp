@@ -22,8 +22,10 @@
 
 #include "imgui.h"
 
-#include "TrieAutoComplete.h"
-#include "Notifications.h"
+// Notifications.h was removed upstream in v1.93.1; the header is
+// vendored under jni/c_api (MIT, same author) to keep the API stable.
+#include "notifications.h"
+#include "extras/TrieAutoComplete.h"
 
 #include "text_editor_extras_c.h"
 

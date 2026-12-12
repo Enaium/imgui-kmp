@@ -27,7 +27,7 @@ kotlinExt.wasmJs {
 // Optional additional Emscripten runtime shipped as an npm package, e.g. the
 // image example sets:
 //   extra["wasmNpmRuntime"]        = "@enaium/sdl-image-kmp"
-//   extra["wasmNpmRuntimeVersion"] = "sdl-image-kmp-npm"
+//   extra["wasmNpmRuntimeVersion"] = "sdl-image-kmp"
 //   extra["wasmNpmRuntimeInit"]    = "initSdlImageKmp"
 def extraNpm = project.findProperty("wasmNpmRuntime") as String
 def extraNpmVersion = project.findProperty("wasmNpmRuntimeVersion") as String
@@ -36,7 +36,7 @@ def extraNpmGlue = project.findProperty("wasmNpmRuntimeGlue") as String
 
 kotlinExt.sourceSets.getByName("wasmJsMain").dependencies {
     implementation library("kotlinx.browser")
-    implementation npm("@enaium/sdl-kmp", libs.findVersion("sdl-kmp-npm").get().requiredVersion)
+    implementation npm("@enaium/sdl-kmp", libs.findVersion("sdl-kmp").get().requiredVersion)
     if (extraNpm != null) {
         implementation npm(extraNpm, libs.findVersion(extraNpmVersion).get().requiredVersion)
     }

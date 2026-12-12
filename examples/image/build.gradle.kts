@@ -26,7 +26,7 @@ fun konanAndroidLibDir(abi: String): String? {
 // runs with SDL_image's Emscripten module (@enaium/sdl-image-kmp npm package).
 // The extras are read by the script at evaluation time, so they go first.
 extra["wasmNpmRuntime"] = "@enaium/sdl-image-kmp"
-extra["wasmNpmRuntimeVersion"] = "sdl-image-kmp-npm"
+extra["wasmNpmRuntimeVersion"] = "sdl-image-kmp"
 extra["wasmNpmRuntimeInit"] = "initSdlImageKmp"
 extra["wasmNpmRuntimeGlue"] = "sdl_image_glue.js"
 apply(from = rootProject.file("gradle/wasm-example.gradle"))
