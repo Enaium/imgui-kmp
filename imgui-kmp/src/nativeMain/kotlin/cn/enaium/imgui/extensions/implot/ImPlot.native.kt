@@ -662,7 +662,7 @@ actual object ImPlot {
     actual fun addColormap(name: String, cols: FloatArray): Int = memScoped {
         val arr = allocArray<FloatVar>(cols.size)
         for (i in cols.indices) arr[i] = cols[i]
-        implot_add_colormap(name, arr, cols.size / 3)
+        implot_add_colormap(name, arr, cols.size / 4)
     }
 
     actual fun itemIcon(col: Int) = implot_item_icon(col.toUInt())

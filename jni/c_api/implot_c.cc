@@ -459,7 +459,8 @@ int implot_add_colormap(const char* name, const float* cols, int col_count) {
         return -1;
     }
     for (int i = 0; i < col_count; i++) {
-        vec4s[i] = ImVec4(cols[i * 3], cols[i * 3 + 1], cols[i * 3 + 2], 1.0f);
+        // cols holds col_count RGBA quads (4 floats per color).
+        vec4s[i] = ImVec4(cols[i * 4], cols[i * 4 + 1], cols[i * 4 + 2], cols[i * 4 + 3]);
     }
     int result = (int)ImPlot::AddColormap(name, vec4s, col_count, true);
     free(vec4s);

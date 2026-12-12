@@ -24,7 +24,7 @@ OUT_JSON = Path("imgui-kmp/wasm/implot3d_points.json")
 # return handling stays on the generic path.
 STRUCTS = {
     "implot3d_point": ("double", ["x", "y", "z"]),
-    "implot3d_quat": ("double", ["w", "x", "y", "z"]),
+    "implot3d_quat": ("double", ["x", "y", "z", "w"]),
     "imgui_vec2": ("float", ["x", "y"]),
     # Composites returned by value; the fields are dotted paths.
     "implot3d_ray": ("double", ["origin.x", "origin.y", "origin.z",

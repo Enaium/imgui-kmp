@@ -2069,6 +2069,14 @@ extern "C" JNIEXPORT void JNICALL Java_cn_enaium_imgui_Jni_ioSetConfigFlags(JNIE
     imgui_io_set_config_flags(reinterpret_cast<imgui_io*>(io), flags);
 }
 
+extern "C" JNIEXPORT void JNICALL Java_cn_enaium_imgui_Jni_ioSetConfigDpiScaleFonts(JNIEnv*, jclass, jlong io, jboolean value) {
+    imgui_io_set_config_dpi_scale_fonts(reinterpret_cast<imgui_io*>(io), value == JNI_TRUE);
+}
+
+extern "C" JNIEXPORT jboolean JNICALL Java_cn_enaium_imgui_Jni_ioGetConfigDpiScaleFonts(JNIEnv*, jclass, jlong io) {
+    return imgui_io_get_config_dpi_scale_fonts(reinterpret_cast<imgui_io*>(io)) ? JNI_TRUE : JNI_FALSE;
+}
+
 extern "C" JNIEXPORT void JNICALL Java_cn_enaium_imgui_Jni_ioSetBackendFlags(JNIEnv*, jclass, jlong io, jint flags) {
     imgui_io_set_backend_flags(reinterpret_cast<imgui_io*>(io), flags);
 }
@@ -3568,7 +3576,7 @@ extern "C" JNIEXPORT jint JNICALL Java_cn_enaium_imgui_extensions_implot_Jni_add
     std::string name_str = jstring_to_string(env, name);
     jfloat* cols = env->GetFloatArrayElements(cols_arr, nullptr);
     jsize size = env->GetArrayLength(cols_arr);
-    jint result = implot_add_colormap(name_str.c_str(), cols, (int)(size / 3));
+    jint result = implot_add_colormap(name_str.c_str(), cols, (int)(size / 4));
     env->ReleaseFloatArrayElements(cols_arr, cols, JNI_ABORT);
     return result;
 }

@@ -52,3 +52,7 @@ jni/jvm/*/build/
 imgui.ini
 # Runtime-generated demo assets
 gradient-triangle.png
+
+# Python bytecode
+__pycache__/
+*.pyc

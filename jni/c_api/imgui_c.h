@@ -468,6 +468,10 @@ void imgui_io_set_display_size(imgui_io* io, float w, float h);
 void imgui_io_set_display_framebuffer_scale(imgui_io* io, float sx, float sy);
 void imgui_io_set_delta_time(imgui_io* io, float dt);
 void imgui_io_set_config_flags(imgui_io* io, int flags);
+/* imgui 1.93: automatic DPI font scaling; backends that scale fonts
+ * themselves (rasterizerDensity) keep this off. */
+void imgui_io_set_config_dpi_scale_fonts(imgui_io* io, bool value);
+bool imgui_io_get_config_dpi_scale_fonts(imgui_io* io);
 void imgui_io_set_backend_flags(imgui_io* io, int flags);
 void imgui_io_set_ini_filename(imgui_io* io, const char* path);
 void imgui_io_set_font_global_scale(imgui_io* io, float scale);

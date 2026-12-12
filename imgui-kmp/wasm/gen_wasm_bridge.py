@@ -58,11 +58,24 @@ OVERRIDES = {
 }
 
 # Functions without a direct C API counterpart: hand-written bodies below.
+# Shapes of the derived arguments below (they all happen to be ints).
+# IntArray parameters the C side reads as a 0-terminated unsigned short list
+# (ImWchar), so they must be packed at 2 bytes per element.
+U16_ARRAY_PARAMS = {
+    "fontsAddFontFromFileTTFRanges": {"glyphRanges"},
+}
+
+TRAILING_SHAPES = {
+    "plotMesh": ["I", "I"],
+}
+
 # C parameters derived from a Kotlin argument (count of an array, ...).
 TRAILING_ARGS = {
-    "addColormap": ["cols.size"],
+    # The C APIs take the number of colors, not the number of floats (the
+    # JNI and cinterop bridges divide the same way).
+    "addColormap": ["cols.size / 4"],
     "plotMesh": ["vtxXs.size", "idxs.size"],
-    "addColormapVec4": ["cols.size"],
+    "addColormapVec4": ["cols.size / 4"],
     "addColormapU32": ["cols.size"],
 }
 
@@ -205,7 +218,11 @@ def wrapped_params(func: dict) -> list:
 def needs_wrapper(cname: str, func: dict) -> bool:
     if func["ret"] in VALUE_STRUCTS or func["ret"] == "uint64_t":
         return True
-    return any(t in VALUE_STRUCTS or t == "uint64_t" for t in func["params"])
+    return (
+        any(t in VALUE_STRUCTS or t == "uint64_t" for t in func["params"])
+        # The wasm shim decodes the Kotlin spec encoding into the C struct.
+        or any("implot_spec" in t or "implot3d_spec" in t for t in func["params"])
+    )
 
 
 
@@ -238,7 +255,13 @@ def c_shape(t: str) -> str:
     if s == "imgui_vec4":
         return "FFFF"
     if s.endswith("*"):
-        return _POINTERS.get(s[:-1].strip(), "P")
+        base = s[:-1].strip()
+        # Pointers to the small float structs marshal as float arrays.
+        if base in ("imgui_vec2", "imgui_vec4", "implot_spec", "implot3d_spec"):
+            return "FA"
+        if base in ("unsigned int", "uint32_t"):
+            return "IA"
+        return _POINTERS.get(base, "P")
     return _SCALARS.get(s, "P")
 
 
@@ -298,7 +321,7 @@ def externals_for(decls, c_api):
             struct_ret = func["ret"] in VALUE_STRUCTS or func["ret"] == "uint64_t"
             add(shim, kparams + ["Int"] * ret_fields, "Unit" if struct_ret else kret_type(d["ret"], func))
     # Hand-written implot3d struct wrappers (jni/c_api/imgui_kmp_structs.h).
-    for _name, _e in STRUCT_SPECIALS.items():
+    for _name, _e in (STRUCT_SPECIALS.items() if C_PREFIX == "implot3d_" else ()):
         _k = [p.split(":", 1)[1].strip() for p in _e["kparams"].split(",")]
         _k = [{"Double": "Double", "Float": "Float", "Int": "Int", "Boolean": "Int",
                "Long": "Int", "String": "Int", "String?": "Int"}.get(x, "Int") for x in _k]
@@ -308,15 +331,16 @@ def externals_for(decls, c_api):
             _ret = {"bool": "Int", "double": "Double", "float": "Float"}.get(_e.get("cret", ""), "Unit")
             add("imgui_kmp_i3d_" + _name, _k, _ret)
 
-    # ImPlot3D mesh primitives (pointer + count pairs) used by the specials.
-    for _mesh in ("cube_vtx", "cube_idx", "sphere_vtx", "sphere_idx", "duck_vtx", "duck_idx"):
-        add(f"implot3d_{_mesh}", [], "Int")
-        add(f"implot3d_{_mesh}_count", [], "Int")
+    if C_PREFIX == "implot3d_":
+        # ImPlot3D mesh primitives (pointer + count pairs) used by the specials.
+        for _mesh in ("cube_vtx", "cube_idx", "sphere_vtx", "sphere_idx", "duck_vtx", "duck_idx"):
+            add(f"implot3d_{_mesh}", [], "Int")
+            add(f"implot3d_{_mesh}_count", [], "Int")
 
-    # implot3d_style packing (jni/c_api/imgui_kmp_manual.h).
-    add("imgui_kmp_implot3d_getStyle", ["Int"], "Unit")
-    add("imgui_kmp_implot3d_setStyle", ["Int"], "Unit")
-    add("imgui_kmp_i3d_style_colors", ["Int", "Int", "Int"], "Unit")
+        # implot3d_style packing (jni/c_api/imgui_kmp_manual.h).
+        add("imgui_kmp_implot3d_getStyle", ["Int"], "Unit")
+        add("imgui_kmp_implot3d_setStyle", ["Int"], "Unit")
+        add("imgui_kmp_i3d_style_colors", ["Int", "Int", "Int"], "Unit")
 
     # C functions the hand-written special bodies call directly.
     add("imgui_list_box", ["Int", "Int", "Int", "Int"], "Int")
@@ -448,6 +472,14 @@ def emit_body(d, c_api) -> str:
             pre.append(f"val s{idx} = imguiKmpAllocString({pname})")
             cleanup.append(f"imguiKmpFree(s{idx})")
             args.append(f"s{idx}")
+        elif ptype == "IntArray" and pname in U16_ARRAY_PARAMS.get(name, set()):
+            pre.append(f"val a{idx} = imguiKmpMalloc({pname}.size * 2)")
+            pre.append(
+                f"imguiKmpSetHeapU8(a{idx}, ByteArray({pname}.size * 2) {{ i -> "
+                f"val v = {pname}[i / 2]; if (i % 2 == 0) v.toByte() else (v shr 8).toByte() }}.toInt8Array())"
+            )
+            cleanup.append(f"imguiKmpFree(a{idx})")
+            args.append(f"a{idx}")
         elif ptype in ("FloatArray", "IntArray", "ByteArray"):
             size = {"FloatArray": 4, "IntArray": 4, "ByteArray": 1}[ptype]
             setter = {"FloatArray": "imguiKmpSetHeapF32", "IntArray": "imguiKmpSetHeapI32", "ByteArray": "imguiKmpSetHeapU8"}[ptype]
@@ -548,25 +580,28 @@ def emit_body(d, c_api) -> str:
 
     # The C declaration's parameter order is authoritative. When it is a
     # permutation of the Kotlin one (implot_setup_axis_ticks puts tick_count
-    # before labels), reorder the arguments accordingly - passing positionally
-    # would hand a pointer over as an int and vice versa.
+    # before labels, implot3d_add_colormap_vec4 puts size before qual),
+    # reorder the arguments accordingly - passing positionally would hand a
+    # pointer over as an int and vice versa.
+    trailing = TRAILING_ARGS.get(name, [])
     k_shapes = [_K_SHAPE.get(t, "P") for _, t in params]
+    k_shapes += TRAILING_SHAPES.get(name, ["I"] * len(trailing))
     c_shapes = [c_shape(t) for t in func["params"]]
+    all_args = args + trailing
     if c_shapes != k_shapes and sorted(c_shapes) == sorted(k_shapes):
-        used = [False] * len(args)
+        used = [False] * len(all_args)
         reordered = []
         for shape in c_shapes:
             for i, ks in enumerate(k_shapes):
                 if not used[i] and ks == shape:
                     used[i] = True
-                    reordered.append(args[i])
+                    reordered.append(all_args[i])
                     break
             else:
                 raise SystemExit(f"{name}: no Kotlin argument matches C parameter shape {shape}")
         args = reordered
-
-    # C parameters derived from Kotlin arguments (e.g. array lengths).
-    args.extend(TRAILING_ARGS.get(name, []))
+    else:
+        args = all_args
 
     # return handling
     ret_lines = []
@@ -761,8 +796,10 @@ _special("inputText", """actual fun inputText(label: String, buf: String, flags:
     val size = initial.size + 4096
     val buffer = imguiKmpMalloc(size)
     imguiKmpSetHeapU8(buffer, initial.toInt8Array())
+    imguiKmpSetHeapU8(buffer + initial.size, ByteArray(1).toInt8Array())
     try {
-        return if (imgui_input_text(labelPtr, buffer, size, flags) != 0) readUtf8(buffer, size) else null
+        imgui_input_text(labelPtr, buffer, size, flags)
+        return readUtf8(buffer, size)
     } finally {
         imguiKmpFree(buffer)
         imguiKmpFree(labelPtr)
@@ -775,8 +812,10 @@ _special("inputTextMultiline", """actual fun inputTextMultiline(label: String, b
     val size = initial.size + 4096
     val buffer = imguiKmpMalloc(size)
     imguiKmpSetHeapU8(buffer, initial.toInt8Array())
+    imguiKmpSetHeapU8(buffer + initial.size, ByteArray(1).toInt8Array())
     try {
-        return if (imgui_kmp_input_text_multiline(labelPtr, buffer, size, w, h, flags) != 0) readUtf8(buffer, size) else null
+        imgui_kmp_input_text_multiline(labelPtr, buffer, size, w, h, flags)
+        return readUtf8(buffer, size)
     } finally {
         imguiKmpFree(buffer)
         imguiKmpFree(labelPtr)
@@ -790,8 +829,10 @@ _special("inputTextWithHint", """actual fun inputTextWithHint(label: String, hin
     val size = initial.size + 4096
     val buffer = imguiKmpMalloc(size)
     imguiKmpSetHeapU8(buffer, initial.toInt8Array())
+    imguiKmpSetHeapU8(buffer + initial.size, ByteArray(1).toInt8Array())
     try {
-        return if (imgui_input_text_with_hint(labelPtr, hintPtr, buffer, size, flags) != 0) readUtf8(buffer, size) else null
+        imgui_input_text_with_hint(labelPtr, hintPtr, buffer, size, flags)
+        return readUtf8(buffer, size)
     } finally {
         imguiKmpFree(buffer)
         imguiKmpFree(hintPtr)

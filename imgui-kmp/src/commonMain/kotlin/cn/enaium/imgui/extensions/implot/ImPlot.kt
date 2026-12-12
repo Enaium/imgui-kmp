@@ -195,6 +195,10 @@ expect object ImPlot {
     fun colormapIcon(cmap: Int = ImPlotColormap.AUTO)
 
     // ==================== Color maps (misc) ====================
+    /**
+     * Registers [cols] (RGBA quads, 4 floats per color) as a named colormap and
+     * returns its index (or -1 on failure).
+     */
     fun addColormap(name: String, cols: FloatArray): Int
     fun itemIcon(col: Int)
     fun getLastItemColor(): Int
@@ -285,10 +289,7 @@ object ImPlotFlags {
     const val NO_FRAME = 1 shl 6
     const val EQUAL = 1 shl 7
     const val CROSSHAIRS = 1 shl 8
-    const val NO_CHILD = 1 shl 9
-    const val NO_HIGHLIGHT = 1 shl 10
-    const val NO_SNAP = 1 shl 11
-    const val NO_MOUSE_POS = 1 shl 12
+    const val CANVAS_ONLY = NO_TITLE or NO_LEGEND or NO_MENU or NO_BOX_SELECT or NO_MOUSE_TEXT
 }
 
 object ImPlotAxisFlags {

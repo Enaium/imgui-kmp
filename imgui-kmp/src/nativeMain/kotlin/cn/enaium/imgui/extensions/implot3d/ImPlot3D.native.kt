@@ -518,12 +518,16 @@ actual object ImPlot3D {
      * Applies ImPlot3D's auto color scheme and returns the resulting style.
      * When [dst] is provided, the C style is initialized from its fields, the auto
      * colors are written into it, and the updated [dst] is returned. When [dst] is
-     * null, a fresh style is built, the auto colors are applied, and that new style
-     * is returned.
+     * null the colors are applied to the current style in place and null is
+     * returned (same contract as the JVM and wasm targets).
      */
     actual fun styleColorsAuto(dst: ImPlot3DStyle?): ImPlot3DStyle? = memScoped {
+        if (dst == null) {
+            implot3d_style_colors_auto(null)
+            return@memScoped null
+        }
         val c = alloc<implot3d_style>()
-        fillStyle(c.ptr, dst ?: ImPlot3DStyle())
+        fillStyle(c.ptr, dst)
         implot3d_style_colors_auto(c.ptr)
         readStyle(c.ptr)
     }
@@ -533,8 +537,12 @@ actual object ImPlot3D {
      * See [styleColorsAuto] for the [dst] semantics.
      */
     actual fun styleColorsDark(dst: ImPlot3DStyle?): ImPlot3DStyle? = memScoped {
+        if (dst == null) {
+            implot3d_style_colors_dark(null)
+            return@memScoped null
+        }
         val c = alloc<implot3d_style>()
-        fillStyle(c.ptr, dst ?: ImPlot3DStyle())
+        fillStyle(c.ptr, dst)
         implot3d_style_colors_dark(c.ptr)
         readStyle(c.ptr)
     }
@@ -544,8 +552,12 @@ actual object ImPlot3D {
      * See [styleColorsAuto] for the [dst] semantics.
      */
     actual fun styleColorsLight(dst: ImPlot3DStyle?): ImPlot3DStyle? = memScoped {
+        if (dst == null) {
+            implot3d_style_colors_light(null)
+            return@memScoped null
+        }
         val c = alloc<implot3d_style>()
-        fillStyle(c.ptr, dst ?: ImPlot3DStyle())
+        fillStyle(c.ptr, dst)
         implot3d_style_colors_light(c.ptr)
         readStyle(c.ptr)
     }
@@ -555,8 +567,12 @@ actual object ImPlot3D {
      * See [styleColorsAuto] for the [dst] semantics.
      */
     actual fun styleColorsClassic(dst: ImPlot3DStyle?): ImPlot3DStyle? = memScoped {
+        if (dst == null) {
+            implot3d_style_colors_classic(null)
+            return@memScoped null
+        }
         val c = alloc<implot3d_style>()
-        fillStyle(c.ptr, dst ?: ImPlot3DStyle())
+        fillStyle(c.ptr, dst)
         implot3d_style_colors_classic(c.ptr)
         readStyle(c.ptr)
     }

@@ -376,6 +376,9 @@ internal expect object Jni {
     fun ioSetDisplaySize(io: Long, w: Float, h: Float)
     fun ioSetDisplayFramebufferScale(io: Long, sx: Float, sy: Float)
     fun ioSetDeltaTime(io: Long, dt: Float)
+    fun ioSetConfigDpiScaleFonts(io: Long, value: Boolean)
+    fun ioGetConfigDpiScaleFonts(io: Long): Boolean
+
     fun ioSetConfigFlags(io: Long, flags: Int)
     fun ioSetBackendFlags(io: Long, flags: Int)
     fun ioSetIniFilename(io: Long, path: String?)

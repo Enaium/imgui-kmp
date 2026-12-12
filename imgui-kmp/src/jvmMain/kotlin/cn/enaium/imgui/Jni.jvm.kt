@@ -380,6 +380,9 @@ internal actual object Jni {
     actual external fun ioSetDisplaySize(io: Long, w: Float, h: Float)
     actual external fun ioSetDisplayFramebufferScale(io: Long, sx: Float, sy: Float)
     actual external fun ioSetDeltaTime(io: Long, dt: Float)
+    actual external fun ioSetConfigDpiScaleFonts(io: Long, value: Boolean)
+    actual external fun ioGetConfigDpiScaleFonts(io: Long): Boolean
+
     actual external fun ioSetConfigFlags(io: Long, flags: Int)
     actual external fun ioSetBackendFlags(io: Long, flags: Int)
     actual external fun ioSetIniFilename(io: Long, path: String?)

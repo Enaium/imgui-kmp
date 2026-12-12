@@ -138,34 +138,34 @@ extern "C" int imgui_kmp_i3d_pointEq(double ax, double ay, double az, double bx,
 
 extern "C" void imgui_kmp_i3d_quatFromAngleAxis(double angle, double ax, double ay, double az, double* out) {
     implot3d_quat r = implot3d_quat_from_angle_axis(angle, (implot3d_point){ax, ay, az});
-    out[0] = r.w;
-    out[1] = r.x;
-    out[2] = r.y;
-    out[3] = r.z;
+    out[0] = r.x;
+    out[1] = r.y;
+    out[2] = r.z;
+    out[3] = r.w;
 }
 
 extern "C" void imgui_kmp_i3d_quatFromTwoVectors(double ax, double ay, double az, double bx, double by, double bz, double* out) {
     implot3d_quat r = implot3d_quat_from_two_vectors((implot3d_point){ax, ay, az}, (implot3d_point){bx, by, bz});
-    out[0] = r.w;
-    out[1] = r.x;
-    out[2] = r.y;
-    out[3] = r.z;
+    out[0] = r.x;
+    out[1] = r.y;
+    out[2] = r.z;
+    out[3] = r.w;
 }
 
 extern "C" void imgui_kmp_i3d_quatFromElAz(double elevation, double azimuth, double* out) {
     implot3d_quat r = implot3d_quat_from_el_az(elevation, azimuth);
-    out[0] = r.w;
-    out[1] = r.x;
-    out[2] = r.y;
-    out[3] = r.z;
+    out[0] = r.x;
+    out[1] = r.y;
+    out[2] = r.z;
+    out[3] = r.w;
 }
 
 extern "C" void imgui_kmp_i3d_quatMul(double ax, double ay, double az, double aw, double bx, double by, double bz, double bw, double* out) {
     implot3d_quat r = implot3d_quat_mul((implot3d_quat){ax, ay, az, aw}, (implot3d_quat){bx, by, bz, bw});
-    out[0] = r.w;
-    out[1] = r.x;
-    out[2] = r.y;
-    out[3] = r.z;
+    out[0] = r.x;
+    out[1] = r.y;
+    out[2] = r.z;
+    out[3] = r.w;
 }
 
 extern "C" void imgui_kmp_i3d_quatRotatePoint(double qx, double qy, double qz, double qw, double px, double py, double pz, double* out) {
@@ -177,26 +177,26 @@ extern "C" void imgui_kmp_i3d_quatRotatePoint(double qx, double qy, double qz, d
 
 extern "C" void imgui_kmp_i3d_quatNormalized(double x, double y, double z, double w, double* out) {
     implot3d_quat r = implot3d_quat_normalized((implot3d_quat){x, y, z, w});
-    out[0] = r.w;
-    out[1] = r.x;
-    out[2] = r.y;
-    out[3] = r.z;
+    out[0] = r.x;
+    out[1] = r.y;
+    out[2] = r.z;
+    out[3] = r.w;
 }
 
 extern "C" void imgui_kmp_i3d_quatConjugate(double x, double y, double z, double w, double* out) {
     implot3d_quat r = implot3d_quat_conjugate((implot3d_quat){x, y, z, w});
-    out[0] = r.w;
-    out[1] = r.x;
-    out[2] = r.y;
-    out[3] = r.z;
+    out[0] = r.x;
+    out[1] = r.y;
+    out[2] = r.z;
+    out[3] = r.w;
 }
 
 extern "C" void imgui_kmp_i3d_quatInverse(double x, double y, double z, double w, double* out) {
     implot3d_quat r = implot3d_quat_inverse((implot3d_quat){x, y, z, w});
-    out[0] = r.w;
-    out[1] = r.x;
-    out[2] = r.y;
-    out[3] = r.z;
+    out[0] = r.x;
+    out[1] = r.y;
+    out[2] = r.z;
+    out[3] = r.w;
 }
 
 extern "C" double imgui_kmp_i3d_quatLength(double x, double y, double z, double w) {
@@ -209,10 +209,10 @@ extern "C" double imgui_kmp_i3d_quatDot(double ax, double ay, double az, double 
 
 extern "C" void imgui_kmp_i3d_quatSlerp(double ax, double ay, double az, double aw, double bx, double by, double bz, double bw, double t, double* out) {
     implot3d_quat r = implot3d_quat_slerp((implot3d_quat){ax, ay, az, aw}, (implot3d_quat){bx, by, bz, bw}, t);
-    out[0] = r.w;
-    out[1] = r.x;
-    out[2] = r.y;
-    out[3] = r.z;
+    out[0] = r.x;
+    out[1] = r.y;
+    out[2] = r.z;
+    out[3] = r.w;
 }
 
 extern "C" int imgui_kmp_i3d_quatEq(double ax, double ay, double az, double aw, double bx, double by, double bz, double bw) {

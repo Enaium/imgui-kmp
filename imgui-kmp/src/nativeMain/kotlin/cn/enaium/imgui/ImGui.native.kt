@@ -53,6 +53,10 @@ internal class NativeImGuiIO(internal val ptr: CPointer<imgui_io>?) : ImGuiIO {
         get() = imgui_io_get_delta_time(ptr)
         set(value) = imgui_io_set_delta_time(ptr, value)
 
+    override var configDpiScaleFonts: Boolean
+        get() = imgui_io_get_config_dpi_scale_fonts(ptr)
+        set(value) = imgui_io_set_config_dpi_scale_fonts(ptr, value)
+
     override var configFlags: Int
         get() = imgui_io_get_config_flags(ptr)
         set(value) = imgui_io_set_config_flags(ptr, value)

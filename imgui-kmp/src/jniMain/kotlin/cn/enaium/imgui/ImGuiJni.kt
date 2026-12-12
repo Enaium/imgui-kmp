@@ -56,6 +56,10 @@ internal class JniImGuiIO(internal val ptr: Long) : ImGuiIO {
         get() = Jni.ioGetDeltaTime(ptr)
         set(value) = Jni.ioSetDeltaTime(ptr, value)
 
+    override var configDpiScaleFonts: Boolean
+        get() = Jni.ioGetConfigDpiScaleFonts(ptr)
+        set(value) = Jni.ioSetConfigDpiScaleFonts(ptr, value)
+
     override var configFlags: Int
         get() = Jni.ioGetConfigFlags(ptr)
         set(value) = Jni.ioSetConfigFlags(ptr, value)

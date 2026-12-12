@@ -23,6 +23,7 @@
 package cn.enaium.imgui.example.common
 
 import cn.enaium.imgui.ImFontConfig
+import cn.enaium.imgui.ImVec2
 import cn.enaium.imgui.ImTextureID
 import cn.enaium.imgui.ImGui
 import cn.enaium.imgui.backends.sdl.ImGuiSdlBackend
@@ -116,6 +117,16 @@ object SdlRendererApp {
             // the backend renders at the framebuffer scale.
             val fonts = ImGui.getIO().fonts
             val density = maxOf(imgui.framebufferScale.x, imgui.framebufferScale.y, 1f)
+            // imgui 1.93's AddFontDefault() picks bitmap vs vector from
+            // io.displaySize/displayFramebufferScale; the backend only sets
+            // them in newFrame(). Publish the values it will use up front -
+            // otherwise (on macOS) the heuristic assumes Retina while
+            // DisplaySize is still 0 and the frame-2 recheck asserts.
+            val logical = window.size
+            if (logical.x > 0 && logical.y > 0) {
+                ImGui.getIO().displaySize = ImVec2(logical.x.toFloat(), logical.y.toFloat())
+            }
+            ImGui.getIO().displayFramebufferScale = ImVec2(density, density)
             // Font examples add their own faces (TTF with custom glyph
             // ranges) before the atlas is built.
             fontSetup(fonts, density)

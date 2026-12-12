@@ -138,6 +138,7 @@ def main() -> int:
         "#include <string.h>",
         *[f'#include "{h.name}"' for h in HEADERS],
         '#include "imgui_kmp_manual.h"',
+        '#include "imgui_kmp_spec.h"',
         '#include "imgui_kmp_structs.h"',
         '#include "imgui_kmp_markdown.h"',
         "",
@@ -194,8 +195,15 @@ def main() -> int:
 
         ret_struct = ret in structs
         struct_params = [(i, t, n) for i, (t, n) in enumerate(parsed) if t in structs]
+        # The Kotlin side encodes the spec as a float array; wrap those calls so
+        # the shim can decode it into the C struct.
+        spec_params = {
+            i: ("implot3d_spec" if "implot3d_spec" in t else "implot_spec")
+            for i, (t, n) in enumerate(parsed)
+            if "implot_spec" in t or "implot3d_spec" in t
+        }
         # uint64 texture ids/params become uint32 on wasm (WebGL ids are 32-bit).
-        needs_wrapper = ret_struct or struct_params or ret == "uint64_t" or any(
+        needs_wrapper = ret_struct or struct_params or spec_params or ret == "uint64_t" or any(
             t == "uint64_t" for t, _ in parsed
         )
         if not needs_wrapper:
@@ -206,7 +214,10 @@ def main() -> int:
         shim_name = "imgui_kmp_" + (name[len("imgui_"):] if name.startswith("imgui_") else name)
         args, call_args = [], []
         for i, (t, n) in enumerate(parsed):
-            if t in structs:
+            if i in spec_params:
+                args.append(f"const float* {n}")
+                call_args.append("0")
+            elif t in structs:
                 args.extend(f"float {n}_{field}" for field in structs[t])
                 call_args.append(f"__s{i}")
             else:
@@ -222,6 +233,11 @@ def main() -> int:
             out_params = ["uint32_t* out_lo"]
 
         shim.append(f"{ret_ctype} {shim_name}({', '.join(args + out_params)}) {{")
+        for i, kind in spec_params.items():
+            n = parsed[i][1]
+            shim.append(f"    {kind} __spec{i};")
+            shim.append(f"    if ({n} != nullptr) __spec{i} = imgui_kmp_decode_{kind}({n});")
+            call_args[i] = f"({n} != nullptr ? &__spec{i} : nullptr)"
         for i, (t, n) in enumerate(parsed):
             if t in structs:
                 fields = structs[t]

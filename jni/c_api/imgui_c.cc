@@ -1695,6 +1695,14 @@ void imgui_io_set_delta_time(imgui_io* io, float dt) {
     ((ImGuiIO*)io)->DeltaTime = dt;
 }
 
+void imgui_io_set_config_dpi_scale_fonts(imgui_io* io, bool value) {
+    reinterpret_cast<ImGuiIO*>(io)->ConfigDpiScaleFonts = value;
+}
+
+bool imgui_io_get_config_dpi_scale_fonts(imgui_io* io) {
+    return reinterpret_cast<ImGuiIO*>(io)->ConfigDpiScaleFonts;
+}
+
 void imgui_io_set_config_flags(imgui_io* io, int flags) {
     ((ImGuiIO*)io)->ConfigFlags = flags;
 }

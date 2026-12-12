@@ -1,11 +1,10 @@
 # imgui-kmp
 
-[![Maven Central](https://img.shields.io/maven-central/v/cn.enaium.imgui/imgui-kmp?label=Maven%20Central)](https://central.sonatype.com/artifact/cn.enaium.imgui/imgui-kmp)
 [![License](https://img.shields.io/github/license/Enaium/imgui-kmp)](https://github.com/Enaium/imgui-kmp/blob/main/LICENSE)
 [![GitHub Actions](https://img.shields.io/github/actions/workflow/status/Enaium/imgui-kmp/test.yml?label=test)](https://github.com/Enaium/imgui-kmp/actions/workflows/test.yml)
 [![GitHub Repo stars](https://img.shields.io/github/stars/Enaium/imgui-kmp?style=social)](https://github.com/Enaium/imgui-kmp)
 
-Kotlin Multiplatform bindings for [Dear ImGui](https://github.com/ocornut/imgui) and the ecosystem around it: [ImPlot](https://github.com/epezent/implot), [ImPlot3D](https://github.com/brenocq/implot3d), [imgui-node-editor](https://github.com/thedmd/imgui-node-editor), [ImGuiFileDialog](https://github.com/aiekick/ImGuiFileDialog), [ImGuiColorTextEdit](https://github.com/goossens/ImGuiColorTextEdit) (TextEditor + extras + event hooks), [imgui_markdown](https://github.com/enkisoftware/imgui_markdown), the [imgui_club](https://github.com/ocornut/imgui_club) extensions (memory editor, multi-context compositor, threaded rendering) and SDL3 platform/renderer backends. The bindings wrap the C++ code from the `includes/` submodules through a C API, a JNI bridge (JVM/Android) and Kotlin/Native cinterop (all native targets).
+Kotlin Multiplatform bindings for [Dear ImGui](https://github.com/ocornut/imgui) and the ecosystem around it: [ImPlot](https://github.com/epezent/implot), [ImPlot3D](https://github.com/brenocq/implot3d), [imgui-node-editor](https://github.com/thedmd/imgui-node-editor), [ImGuiFileDialog](https://github.com/aiekick/ImGuiFileDialog), [ImGuiColorTextEdit](https://github.com/goossens/ImGuiColorTextEdit) (TextEditor + extras + event hooks), [imgui_markdown](https://github.com/enkisoftware/imgui_markdown), the [imgui_club](https://github.com/ocornut/imgui_club) extensions (memory editor, multi-context compositor, threaded rendering) and SDL3 platform/renderer backends.
 
 ## Supported Platforms
 
@@ -29,7 +28,7 @@ Android has **two independent APIs**: the JVM API (an AAR with per-ABI JNI `.so`
 **Kotlin Multiplatform / Android / native:**
 
 ```kotlin
-implementation("cn.enaium.imgui:imgui-kmp:1.0.18-fixed.1.93.1")
+implementation("cn.enaium.imgui:imgui-kmp:1.0.19-fixed.1.93.1")
 ```
 
 **JVM:** the right native binary is resolved automatically — the `imgui-kmp-jvm` artifact pulls in the matching `:jni-jvm-*` sibling on the classpath:
@@ -83,61 +82,21 @@ fun main() {
 }
 ```
 
-### Renderer backends
+### Examples
 
-The draw data is plain vertex/index buffers (20 bytes per vertex: pos, uv, color), so it can be fed into any renderer. The `examples` directory holds the following modules written in Kotlin on top of [sdl-kmp](https://github.com/Enaium/sdl-kmp):
+The draw data is plain vertex/index buffers (20 bytes per vertex: pos, uv, color), so it can be fed into any renderer. The `examples/` directory holds runnable demos written in Kotlin on top of [sdl-kmp](https://github.com/Enaium/sdl-kmp):
 
-- `examples/common` — the shared demo UI (`DemoUi`), the SDL platform backend (`ImGuiSdlBackend`) and the reusable `SdlRendererApp` frame-loop bootstrap used by the renderer-based examples.
-- `examples/sdl_renderer` — **SDL renderer** (`ImGuiSdlRendererBackend`), mirrors `imgui_impl_sdlrenderer3.cpp` using `SDL_RenderGeometry`.
-- `examples/sdl_gpu` — **SDL GPU** (`ImGuiSdlGpuBackend`), mirrors `imgui_impl_sdlgpu3.cpp` using the SDL3 GPU API with the precompiled SPIR-V/MSL shaders shipped with Dear ImGui.
-- `examples/docking` — an IDE-style dockable layout: a full-screen `DockSpace` host with a menu bar, a default `DockBuilder` tree (Hierarchy / Viewport / Inspector / Console) and a Layout menu to reset the tree or toggle DockSpace flags.
-- `examples/image` — three windows showing [ImTextureID](imgui-kmp/src/commonMain/kotlin/cn/enaium/imgui/ImTextureID.kt) in action: a programmatic gradient triangle, a triangle loaded via sdl-image-kmp's GPU path, and a PNG decoded with [sdl-image-kmp](https://github.com/Enaium/sdl-image-kmp).
-- `examples/node_editor` — a blueprints-style node graph on the [imgui-node-editor](https://github.com/thedmd/imgui-node-editor) bindings: draggable typed pins, link creation, deletion and context menus.
-- `examples/club` — the [imgui_club](https://github.com/ocornut/imgui_club) bindings: the `MemoryEditor` hex editor and the `MultiContextCompositor` stacking a second ImGui context over the main UI in one window, with cross-context drag & drop (drag a swatch from the main window onto the overlay — a different ImGui context — and the compositor delivers the payload there).
-- `examples/implot3d` — [ImPlot3D](https://github.com/brenocq/implot3d) 3D plots in a ShowDemoWindow-style layout: line/scatter/surface/mesh demos, box scale & rotation, markers & text, NaN handling.
-- `examples/filedialog` — [ImGuiFileDialog](https://github.com/aiekick/ImGuiFileDialog): open/save/directory dialogs with filter collections, per-extension file styles and selection reporting.
-- `examples/colortextedit` — [ImGuiColorTextEdit](https://github.com/goossens/ImGuiColorTextEdit): a syntax-highlighted text editor with language/palette switching, find/replace, markers and view toggles, plus the extras (TrieAutoComplete, notifications) and event hooks for language-server integration.
-- `examples/markdown` — [imgui_markdown](https://github.com/enkisoftware/imgui_markdown) rendered directly into a window (headings, lists, code, clickable links with tooltips).
-
-Run them headless or with a window:
-
-```bash
-# JVM (SDL renderer)
-SDL_VIDEO_DRIVER=dummy ./gradlew :examples:sdl_renderer:jvmRun --args="--frames 120"
-
-# JVM (SDL GPU, needs a real display)
-./gradlew :examples:sdl_gpu:jvmRun --args="--frames 120"
-
-# JVM (docking layout)
-SDL_VIDEO_DRIVER=dummy ./gradlew :examples:docking:jvmRun --args="--frames 120"
-
-# JVM (image textures; GPU window needs a real display)
-./gradlew :examples:image:jvmRun --args="--frames 120"
-
-# Native macOS (headless; build the release binary first — see the note below)
-./gradlew :examples:sdl_renderer:linkReleaseExecutableMacosArm64
-SDL_VIDEO_DRIVER=dummy IMGUI_KMP_FRAMES=120 ./examples/sdl_renderer/build/bin/macosArm64/releaseExecutable/sdl_renderer.kexe
-
-# JVM (node editor)
-SDL_VIDEO_DRIVER=dummy ./gradlew :examples:node_editor:jvmRun --args="--frames 120"
-
-# JVM (imgui_club: memory editor + multi-context compositor)
-SDL_VIDEO_DRIVER=dummy ./gradlew :examples:club:jvmRun --args="--frames 120"
-
-# JVM (implot3d / filedialog / colortextedit / markdown)
-SDL_VIDEO_DRIVER=dummy ./gradlew :examples:implot3d:jvmRun --args="--frames 120"
-SDL_VIDEO_DRIVER=dummy ./gradlew :examples:filedialog:jvmRun --args="--frames 120"
-SDL_VIDEO_DRIVER=dummy ./gradlew :examples:colortextedit:jvmRun --args="--frames 120"
-SDL_VIDEO_DRIVER=dummy ./gradlew :examples:markdown:jvmRun --args="--frames 120"
-```
-
-Kotlin/Native emits both a `debugExecutable` and a `releaseExecutable`. Debug binaries are
-compiled without optimizations (managed frames, safepoints, un-elided boxing and type
-checks), which costs an order of magnitude on UI-heavy frames: the `sdl_renderer` demo
-measures ~4 ms/frame as a release binary and ~90 ms/frame as a debug one on an M5. Use the
-release binary for anything frame-rate related; keep the debug one for stack traces.
-
-The examples consume `:imgui-kmp` as a project dependency, so they always build against the local source. (Standalone consumers use `cn.enaium.imgui:imgui-kmp:1.0.18-fixed.1.93.1` from Maven Central or Maven Local.)
+- `common` — shared demo UI (`DemoUi`), the SDL platform backend and the reusable `SdlRendererApp` frame loop.
+- `sdl_renderer` — SDL renderer backend using `SDL_RenderGeometry`.
+- `sdl_gpu` — SDL3 GPU backend with the precompiled SPIR-V/MSL shaders from Dear ImGui.
+- `docking` — IDE-style dockable layout: `DockSpace` host, `DockBuilder` tree, Layout menu.
+- `image` — `ImTextureID` textures: procedural gradient, sdl-image-kmp GPU triangle and PNG.
+- `node_editor` — blueprints-style node graph: typed pins, link creation/deletion, context menus.
+- `club` — `MemoryEditor` hex editor and `MultiContextCompositor` with cross-context drag & drop.
+- `implot3d` — 3D line/scatter/surface/mesh plots, box scale & rotation, markers, NaN handling.
+- `filedialog` — open/save/directory dialogs with filter collections and per-extension styles.
+- `colortextedit` — syntax-highlighted editor with find/replace, markers, completion and event hooks.
+- `markdown` — Markdown rendered into a window: headings, lists, code, clickable links.
 
 ## API Overview
 
@@ -175,29 +134,6 @@ ImPlot.pushColormap(ImPlotColormap.PLASMA)
 ```
 
 The complete demo UI (menu bar, tabs, tables, popups, plots, the built-in `showDemoWindow` / `ImPlot.showDemoWindow`) lives in `examples/common/src/commonMain/kotlin/cn/enaium/imgui/example/common/DemoUi.kt`.
-
-## Building
-
-The Dear ImGui, ImPlot, ImPlot3D, imgui-node-editor, ImGuiFileDialog, ImGuiColorTextEdit, imgui_markdown and imgui_club sources are git submodules under `includes/`:
-
-```bash
-git submodule update --init --recursive
-```
-
-- `jni/` — CMake build of the static library (`libimgui.a`) and the JNI bridge, plus the per-OS/arch JVM JNI artifact projects. On Android the JNI library is linked with 16 KB page alignment for Android 15+ devices.
-- `imgui-kmp/wasm/` — the Emscripten build: `gen_wasm_shim.py` (C shim + export list from `jni/c_api/*.h`), `gen_wasm_bridge.py` (Kotlin/Wasm `external` bridge from the JNI declarations) and `imgui_kmp_glue.js` (instantiates the module and publishes its exports).
-- `jni/c_api/` — the C API consumed by both the JNI bridge and the cinterop bindings.
-- `imgui-kmp/` — the multiplatform module: `cn.enaium.imgui` for ImGui, `cn.enaium.imgui.extensions.implot` for ImPlot, `...extensions.implot3d` for ImPlot3D, `...extensions.nodeeditor` for imgui-node-editor, `...extensions.filedialog` for ImGuiFileDialog, `...extensions.colortextedit` for ImGuiColorTextEdit (TextEditor + TrieAutoComplete + Notifications + event hooks), `...extensions.markdown` for imgui_markdown and `...extensions.memoryeditor` / `...extensions.mcc` / `...extensions.threadedrendering` for imgui_club, plus the SDL backends under `cn.enaium.imgui.backends.sdl`.
-- `examples/` — the shared demo UI (`examples/common`) and the SDL renderer (`examples/sdl_renderer`), SDL GPU (`examples/sdl_gpu`), docking (`examples/docking`), node editor (`examples/node_editor`), imgui_club (`examples/club`), ImPlot3D (`examples/implot3d`), file dialog (`examples/filedialog`), text editor (`examples/colortextedit`) and Markdown (`examples/markdown`) demos, shared across JVM, desktop native and Android native targets. The Android APKs get their `org.libsdl.app.SDLActivity` glue from sdl-kmp's `sdl-kmp-android` AAR (1.0.11+).
-
-```bash
-./gradlew :imgui-kmp:jvmTest          # JVM tests (uses the host JNI artifact)
-./gradlew :imgui-kmp:macosArm64Test   # native tests
-./gradlew :imgui-kmp:buildAndroidJniLibs  # all four Android ABI .so files (16 KB page aligned)
-./gradlew :imgui-kmp:assembleWasmAssets   # imgui_wasm.js/.wasm + the JS glue (needs EMSDK)
-./gradlew :examples:sdl_renderer:wasmJsBrowserDevelopmentRun  # ImGui + ImPlot in the browser
-./gradlew :imgui-kmp:publishToMavenLocal # publish everything to Maven Local
-```
 
 ## License
 

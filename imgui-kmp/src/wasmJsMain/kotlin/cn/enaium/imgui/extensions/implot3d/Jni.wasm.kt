@@ -66,9 +66,16 @@ private external fun imgui_kmp_implot3d_get_style_color_vec4(p0: Int, p1: Int, p
 private external fun imgui_kmp_implot3d_next_colormap_color(p0: Int, p1: Int, p2: Int, p3: Int)
 private external fun imgui_kmp_implot3d_pixels_to_plot_plane_vec2(p0: Float, p1: Float, p2: Int, p3: Int): Int
 private external fun imgui_kmp_implot3d_pixels_to_plot_ray_vec2(p0: Float, p1: Float): Int
+private external fun imgui_kmp_implot3d_plot_dummy(p0: Int, p1: Int)
+private external fun imgui_kmp_implot3d_plot_line(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int)
+private external fun imgui_kmp_implot3d_plot_mesh(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int)
+private external fun imgui_kmp_implot3d_plot_quad(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int)
+private external fun imgui_kmp_implot3d_plot_scatter(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int)
+private external fun imgui_kmp_implot3d_plot_surface(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Double, p7: Double, p8: Int)
 private external fun imgui_kmp_implot3d_plot_text(p0: Int, p1: Double, p2: Double, p3: Double, p4: Double, p5: Float, p6: Float)
 private external fun imgui_kmp_implot3d_plot_to_pixels_point(p0: Int, p1: Int, p2: Int)
 private external fun imgui_kmp_implot3d_plot_to_pixels_xyz(p0: Double, p1: Double, p2: Double, p3: Int, p4: Int)
+private external fun imgui_kmp_implot3d_plot_triangle(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int)
 private external fun imgui_kmp_implot3d_push_style_color_vec4(p0: Int, p1: Float, p2: Float, p3: Float, p4: Float)
 private external fun imgui_kmp_implot3d_push_style_var_vec2(p0: Int, p1: Float, p2: Float)
 private external fun imgui_kmp_implot3d_sample_colormap(p0: Float, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int)
@@ -316,7 +323,7 @@ internal actual object Jni {
         val a5 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a5, spec.toFloat32Array())
         try {
-            implot3d_plot_scatter(s0, a1, a2, a3, count, a5)
+            imgui_kmp_implot3d_plot_scatter(s0, a1, a2, a3, count, a5)
         } finally {
             for (i in xs.indices) xs[i] = Double.fromBits(imguiKmpReadI32(a1, i * 2).toUInt().toLong() or (imguiKmpReadI32(a1, i * 2 + 1).toLong() shl 32))
             for (i in ys.indices) ys[i] = Double.fromBits(imguiKmpReadI32(a2, i * 2).toUInt().toLong() or (imguiKmpReadI32(a2, i * 2 + 1).toLong() shl 32))
@@ -340,7 +347,7 @@ internal actual object Jni {
         val a5 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a5, spec.toFloat32Array())
         try {
-            implot3d_plot_line(s0, a1, a2, a3, count, a5)
+            imgui_kmp_implot3d_plot_line(s0, a1, a2, a3, count, a5)
         } finally {
             for (i in xs.indices) xs[i] = Double.fromBits(imguiKmpReadI32(a1, i * 2).toUInt().toLong() or (imguiKmpReadI32(a1, i * 2 + 1).toLong() shl 32))
             for (i in ys.indices) ys[i] = Double.fromBits(imguiKmpReadI32(a2, i * 2).toUInt().toLong() or (imguiKmpReadI32(a2, i * 2 + 1).toLong() shl 32))
@@ -364,7 +371,7 @@ internal actual object Jni {
         val a5 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a5, spec.toFloat32Array())
         try {
-            implot3d_plot_triangle(s0, a1, a2, a3, count, a5)
+            imgui_kmp_implot3d_plot_triangle(s0, a1, a2, a3, count, a5)
         } finally {
             for (i in xs.indices) xs[i] = Double.fromBits(imguiKmpReadI32(a1, i * 2).toUInt().toLong() or (imguiKmpReadI32(a1, i * 2 + 1).toLong() shl 32))
             for (i in ys.indices) ys[i] = Double.fromBits(imguiKmpReadI32(a2, i * 2).toUInt().toLong() or (imguiKmpReadI32(a2, i * 2 + 1).toLong() shl 32))
@@ -388,7 +395,7 @@ internal actual object Jni {
         val a5 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a5, spec.toFloat32Array())
         try {
-            implot3d_plot_quad(s0, a1, a2, a3, count, a5)
+            imgui_kmp_implot3d_plot_quad(s0, a1, a2, a3, count, a5)
         } finally {
             for (i in xs.indices) xs[i] = Double.fromBits(imguiKmpReadI32(a1, i * 2).toUInt().toLong() or (imguiKmpReadI32(a1, i * 2 + 1).toLong() shl 32))
             for (i in ys.indices) ys[i] = Double.fromBits(imguiKmpReadI32(a2, i * 2).toUInt().toLong() or (imguiKmpReadI32(a2, i * 2 + 1).toLong() shl 32))
@@ -412,7 +419,7 @@ internal actual object Jni {
         val a8 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a8, spec.toFloat32Array())
         try {
-            implot3d_plot_surface(s0, a1, a2, a3, xCount, yCount, scaleMin, scaleMax, a8)
+            imgui_kmp_implot3d_plot_surface(s0, a1, a2, a3, xCount, yCount, scaleMin, scaleMax, a8)
         } finally {
             for (i in xs.indices) xs[i] = Double.fromBits(imguiKmpReadI32(a1, i * 2).toUInt().toLong() or (imguiKmpReadI32(a1, i * 2 + 1).toLong() shl 32))
             for (i in ys.indices) ys[i] = Double.fromBits(imguiKmpReadI32(a2, i * 2).toUInt().toLong() or (imguiKmpReadI32(a2, i * 2 + 1).toLong() shl 32))
@@ -438,7 +445,7 @@ internal actual object Jni {
         val a5 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a5, spec.toFloat32Array())
         try {
-            implot3d_plot_mesh(s0, a1, a2, a3, a4, a5, vtxXs.size, idxs.size)
+            imgui_kmp_implot3d_plot_mesh(s0, a1, a2, a3, a4, vtxXs.size, idxs.size, a5)
         } finally {
             for (i in vtxXs.indices) vtxXs[i] = Double.fromBits(imguiKmpReadI32(a1, i * 2).toUInt().toLong() or (imguiKmpReadI32(a1, i * 2 + 1).toLong() shl 32))
             for (i in vtxYs.indices) vtxYs[i] = Double.fromBits(imguiKmpReadI32(a2, i * 2).toUInt().toLong() or (imguiKmpReadI32(a2, i * 2 + 1).toLong() shl 32))
@@ -466,7 +473,7 @@ internal actual object Jni {
         val a1 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a1, spec.toFloat32Array())
         try {
-            implot3d_plot_dummy(s0, a1)
+            imgui_kmp_implot3d_plot_dummy(s0, a1)
         } finally {
             if (spec != null) for (i in spec.indices) spec[i] = imguiKmpReadF32(a1, i)
             imguiKmpFree(s0)
@@ -667,7 +674,7 @@ internal actual object Jni {
         val a1 = imguiKmpMalloc(cols.size * 4)
         imguiKmpSetHeapF32(a1, cols.toFloat32Array())
         try {
-            return implot3d_add_colormap_vec4(s0, a1, if (qual) 1 else 0, cols.size)
+            return implot3d_add_colormap_vec4(s0, a1, cols.size / 4, if (qual) 1 else 0)
         } finally {
             for (i in cols.indices) cols[i] = imguiKmpReadF32(a1, i)
             imguiKmpFree(s0)
@@ -679,7 +686,7 @@ internal actual object Jni {
         val a1 = imguiKmpMalloc(cols.size * 4)
         imguiKmpSetHeapI32(a1, cols.toInt32Array())
         try {
-            return implot3d_add_colormap_u32(s0, a1, if (qual) 1 else 0, cols.size)
+            return implot3d_add_colormap_u32(s0, a1, cols.size, if (qual) 1 else 0)
         } finally {
             for (i in cols.indices) cols[i] = imguiKmpReadI32(a1, i)
             imguiKmpFree(s0)

@@ -68,6 +68,10 @@ class ImGuiSdlBackend(private val window: SDLWindow) {
     fun init() {
         // Let imgui remember widget layout across runs in a file next to the app.
         io.iniFilename = null
+        // Fonts are rasterized at the framebuffer density below, so imgui's own
+        // per-monitor DPI font scaling would double-scale them (and it flips the
+        // AddFontDefault() bitmap/vector heuristic between init and frame 2).
+        io.configDpiScaleFonts = false
         io.configFlags = cn.enaium.imgui.ImGuiConfigFlags.NAV_ENABLE_KEYBOARD
         lastTime = cn.enaium.sdl.SDL.getTicks()
 

@@ -255,10 +255,10 @@
     "kparams": "angle: Double, ax: Double, ay: Double, az: Double",
     "call": "implot3d_quat_from_angle_axis(angle, (implot3d_point){ax, ay, az})",
     "out": [
-      "w",
       "x",
       "y",
-      "z"
+      "z",
+      "w"
     ],
     "outType": "double",
     "cret": "implot3d_quat"
@@ -269,10 +269,10 @@
     "kparams": "ax: Double, ay: Double, az: Double, bx: Double, by: Double, bz: Double",
     "call": "implot3d_quat_from_two_vectors((implot3d_point){ax, ay, az}, (implot3d_point){bx, by, bz})",
     "out": [
-      "w",
       "x",
       "y",
-      "z"
+      "z",
+      "w"
     ],
     "outType": "double",
     "cret": "implot3d_quat"
@@ -283,10 +283,10 @@
     "kparams": "elevation: Double, azimuth: Double",
     "call": "implot3d_quat_from_el_az(elevation, azimuth)",
     "out": [
-      "w",
       "x",
       "y",
-      "z"
+      "z",
+      "w"
     ],
     "outType": "double",
     "cret": "implot3d_quat"
@@ -297,10 +297,10 @@
     "kparams": "ax: Double, ay: Double, az: Double, aw: Double, bx: Double, by: Double, bz: Double, bw: Double",
     "call": "implot3d_quat_mul((implot3d_quat){ax, ay, az, aw}, (implot3d_quat){bx, by, bz, bw})",
     "out": [
-      "w",
       "x",
       "y",
-      "z"
+      "z",
+      "w"
     ],
     "outType": "double",
     "cret": "implot3d_quat"
@@ -324,10 +324,10 @@
     "kparams": "x: Double, y: Double, z: Double, w: Double",
     "call": "implot3d_quat_normalized((implot3d_quat){x, y, z, w})",
     "out": [
-      "w",
       "x",
       "y",
-      "z"
+      "z",
+      "w"
     ],
     "outType": "double",
     "cret": "implot3d_quat"
@@ -338,10 +338,10 @@
     "kparams": "x: Double, y: Double, z: Double, w: Double",
     "call": "implot3d_quat_conjugate((implot3d_quat){x, y, z, w})",
     "out": [
-      "w",
       "x",
       "y",
-      "z"
+      "z",
+      "w"
     ],
     "outType": "double",
     "cret": "implot3d_quat"
@@ -352,10 +352,10 @@
     "kparams": "x: Double, y: Double, z: Double, w: Double",
     "call": "implot3d_quat_inverse((implot3d_quat){x, y, z, w})",
     "out": [
-      "w",
       "x",
       "y",
-      "z"
+      "z",
+      "w"
     ],
     "outType": "double",
     "cret": "implot3d_quat"
@@ -384,10 +384,10 @@
     "kparams": "ax: Double, ay: Double, az: Double, aw: Double, bx: Double, by: Double, bz: Double, bw: Double, t: Double",
     "call": "implot3d_quat_slerp((implot3d_quat){ax, ay, az, aw}, (implot3d_quat){bx, by, bz, bw}, t)",
     "out": [
-      "w",
       "x",
       "y",
-      "z"
+      "z",
+      "w"
     ],
     "outType": "double",
     "cret": "implot3d_quat"

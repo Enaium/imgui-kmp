@@ -36,7 +36,27 @@ private external fun imgui_kmp_implot_get_colormap_color(p0: Int, p1: Int, p2: I
 private external fun imgui_kmp_implot_get_plot_pos(p0: Int, p1: Int)
 private external fun imgui_kmp_implot_get_plot_size(p0: Int, p1: Int)
 private external fun imgui_kmp_implot_next_colormap_color(p0: Int, p1: Int, p2: Int, p3: Int)
+private external fun imgui_kmp_implot_plot_bar_groups(p0: Int, p1: Int, p2: Int, p3: Int, p4: Double, p5: Double, p6: Int)
+private external fun imgui_kmp_implot_plot_bars(p0: Int, p1: Int, p2: Int, p3: Int, p4: Double, p5: Int)
+private external fun imgui_kmp_implot_plot_bars_values(p0: Int, p1: Int, p2: Int, p3: Double, p4: Double, p5: Int)
+private external fun imgui_kmp_implot_plot_bubbles(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int)
+private external fun imgui_kmp_implot_plot_digital(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int)
+private external fun imgui_kmp_implot_plot_dummy(p0: Int, p1: Int)
+private external fun imgui_kmp_implot_plot_error_bars(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int)
+private external fun imgui_kmp_implot_plot_heatmap(p0: Int, p1: Int, p2: Int, p3: Int, p4: Double, p5: Double, p6: Int, p7: Double, p8: Double, p9: Double, p10: Double, p11: Int)
+private external fun imgui_kmp_implot_plot_histogram(p0: Int, p1: Int, p2: Int, p3: Int, p4: Double, p5: Double, p6: Double, p7: Int): Double
+private external fun imgui_kmp_implot_plot_histogram_2d(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Double, p7: Double, p8: Double, p9: Double, p10: Int): Double
 private external fun imgui_kmp_implot_plot_image(p0: Int, p1: Int, p2: Double, p3: Double, p4: Double, p5: Double, p6: Float, p7: Float, p8: Float, p9: Float, p10: Float, p11: Float, p12: Float, p13: Float, p14: Int)
+private external fun imgui_kmp_implot_plot_inf_lines(p0: Int, p1: Int, p2: Int, p3: Int)
+private external fun imgui_kmp_implot_plot_line(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int)
+private external fun imgui_kmp_implot_plot_line_values(p0: Int, p1: Int, p2: Int, p3: Double, p4: Double, p5: Int)
+private external fun imgui_kmp_implot_plot_pie_chart(p0: Int, p1: Int, p2: Int, p3: Double, p4: Double, p5: Double, p6: Int, p7: Double, p8: Int)
+private external fun imgui_kmp_implot_plot_polygon(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int)
+private external fun imgui_kmp_implot_plot_scatter(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int)
+private external fun imgui_kmp_implot_plot_scatter_values(p0: Int, p1: Int, p2: Int, p3: Double, p4: Double, p5: Int)
+private external fun imgui_kmp_implot_plot_shaded(p0: Int, p1: Int, p2: Int, p3: Int, p4: Double, p5: Int)
+private external fun imgui_kmp_implot_plot_stairs(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int)
+private external fun imgui_kmp_implot_plot_stems(p0: Int, p1: Int, p2: Int, p3: Int, p4: Double, p5: Int)
 private external fun imgui_kmp_implot_plot_text(p0: Int, p1: Double, p2: Double, p3: Float, p4: Float)
 private external fun imgui_kmp_implot_plot_to_pixels(p0: Double, p1: Double, p2: Int, p3: Int)
 private external fun imgui_kmp_implot_push_style_color_vec4(p0: Int, p1: Float, p2: Float, p3: Float, p4: Float)
@@ -302,7 +322,7 @@ internal actual object Jni {
         val a4 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a4, spec.toFloat32Array())
         try {
-            implot_plot_line(s0, a1, a2, count, a4)
+            imgui_kmp_implot_plot_line(s0, a1, a2, count, a4)
         } finally {
             for (i in xs.indices) xs[i] = imguiKmpReadF32(a1, i)
             for (i in ys.indices) ys[i] = imguiKmpReadF32(a2, i)
@@ -320,7 +340,7 @@ internal actual object Jni {
         val a5 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a5, spec.toFloat32Array())
         try {
-            implot_plot_line_values(s0, a1, count, xscale, xstart, a5)
+            imgui_kmp_implot_plot_line_values(s0, a1, count, xscale, xstart, a5)
         } finally {
             for (i in values.indices) values[i] = imguiKmpReadF32(a1, i)
             if (spec != null) for (i in spec.indices) spec[i] = imguiKmpReadF32(a5, i)
@@ -338,7 +358,7 @@ internal actual object Jni {
         val a4 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a4, spec.toFloat32Array())
         try {
-            implot_plot_scatter(s0, a1, a2, count, a4)
+            imgui_kmp_implot_plot_scatter(s0, a1, a2, count, a4)
         } finally {
             for (i in xs.indices) xs[i] = imguiKmpReadF32(a1, i)
             for (i in ys.indices) ys[i] = imguiKmpReadF32(a2, i)
@@ -356,7 +376,7 @@ internal actual object Jni {
         val a5 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a5, spec.toFloat32Array())
         try {
-            implot_plot_scatter_values(s0, a1, count, xscale, xstart, a5)
+            imgui_kmp_implot_plot_scatter_values(s0, a1, count, xscale, xstart, a5)
         } finally {
             for (i in values.indices) values[i] = imguiKmpReadF32(a1, i)
             if (spec != null) for (i in spec.indices) spec[i] = imguiKmpReadF32(a5, i)
@@ -374,7 +394,7 @@ internal actual object Jni {
         val a4 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a4, spec.toFloat32Array())
         try {
-            implot_plot_stairs(s0, a1, a2, count, a4)
+            imgui_kmp_implot_plot_stairs(s0, a1, a2, count, a4)
         } finally {
             for (i in xs.indices) xs[i] = imguiKmpReadF32(a1, i)
             for (i in ys.indices) ys[i] = imguiKmpReadF32(a2, i)
@@ -394,7 +414,7 @@ internal actual object Jni {
         val a5 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a5, spec.toFloat32Array())
         try {
-            implot_plot_bars(s0, a1, a2, count, barSize, a5)
+            imgui_kmp_implot_plot_bars(s0, a1, a2, count, barSize, a5)
         } finally {
             for (i in xs.indices) xs[i] = imguiKmpReadF32(a1, i)
             for (i in ys.indices) ys[i] = imguiKmpReadF32(a2, i)
@@ -412,7 +432,7 @@ internal actual object Jni {
         val a5 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a5, spec.toFloat32Array())
         try {
-            implot_plot_bars_values(s0, a1, count, barSize, shift, a5)
+            imgui_kmp_implot_plot_bars_values(s0, a1, count, barSize, shift, a5)
         } finally {
             for (i in values.indices) values[i] = imguiKmpReadF32(a1, i)
             if (spec != null) for (i in spec.indices) spec[i] = imguiKmpReadF32(a5, i)
@@ -428,7 +448,7 @@ internal actual object Jni {
         val a7 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a7, spec.toFloat32Array())
         try {
-            return implot_plot_histogram(s0, a1, count, bins, barScale, rangeMin, rangeMax, a7)
+            return imgui_kmp_implot_plot_histogram(s0, a1, count, bins, barScale, rangeMin, rangeMax, a7)
         } finally {
             for (i in values.indices) values[i] = imguiKmpReadF32(a1, i)
             if (spec != null) for (i in spec.indices) spec[i] = imguiKmpReadF32(a7, i)
@@ -444,7 +464,7 @@ internal actual object Jni {
         val a3 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a3, spec.toFloat32Array())
         try {
-            implot_plot_inf_lines(s0, a1, count, a3)
+            imgui_kmp_implot_plot_inf_lines(s0, a1, count, a3)
         } finally {
             for (i in values.indices) values[i] = imguiKmpReadF32(a1, i)
             if (spec != null) for (i in spec.indices) spec[i] = imguiKmpReadF32(a3, i)
@@ -462,7 +482,7 @@ internal actual object Jni {
         val a5 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a5, spec.toFloat32Array())
         try {
-            implot_plot_shaded(s0, a1, a2, count, yref, a5)
+            imgui_kmp_implot_plot_shaded(s0, a1, a2, count, yref, a5)
         } finally {
             for (i in xs.indices) xs[i] = imguiKmpReadF32(a1, i)
             for (i in ys.indices) ys[i] = imguiKmpReadF32(a2, i)
@@ -486,7 +506,7 @@ internal actual object Jni {
         val a1 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a1, spec.toFloat32Array())
         try {
-            implot_plot_dummy(s0, a1)
+            imgui_kmp_implot_plot_dummy(s0, a1)
         } finally {
             if (spec != null) for (i in spec.indices) spec[i] = imguiKmpReadF32(a1, i)
             imguiKmpFree(s0)
@@ -502,7 +522,7 @@ internal actual object Jni {
         val a6 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a6, spec.toFloat32Array())
         try {
-            implot_plot_bar_groups(p0, a1, itemCount, groupCount, groupSize, shift, a6)
+            imgui_kmp_implot_plot_bar_groups(p0, a1, itemCount, groupCount, groupSize, shift, a6)
         } finally {
             for (i in values.indices) values[i] = imguiKmpReadF32(a1, i)
             if (spec != null) for (i in spec.indices) spec[i] = imguiKmpReadF32(a6, i)
@@ -525,7 +545,7 @@ internal actual object Jni {
         val a6 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a6, spec.toFloat32Array())
         try {
-            implot_plot_error_bars(s0, a1, a2, a3, a4, count, a6)
+            imgui_kmp_implot_plot_error_bars(s0, a1, a2, a3, a4, count, a6)
         } finally {
             for (i in xs.indices) xs[i] = imguiKmpReadF32(a1, i)
             for (i in ys.indices) ys[i] = imguiKmpReadF32(a2, i)
@@ -549,7 +569,7 @@ internal actual object Jni {
         val a5 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a5, spec.toFloat32Array())
         try {
-            implot_plot_stems(s0, a1, a2, count, ref, a5)
+            imgui_kmp_implot_plot_stems(s0, a1, a2, count, ref, a5)
         } finally {
             for (i in xs.indices) xs[i] = imguiKmpReadF32(a1, i)
             for (i in ys.indices) ys[i] = imguiKmpReadF32(a2, i)
@@ -568,7 +588,7 @@ internal actual object Jni {
         val a11 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a11, spec.toFloat32Array())
         try {
-            implot_plot_heatmap(s0, a1, rows, cols, scaleMin, scaleMax, s6, boundsMinX, boundsMinY, boundsMaxX, boundsMaxY, a11)
+            imgui_kmp_implot_plot_heatmap(s0, a1, rows, cols, scaleMin, scaleMax, s6, boundsMinX, boundsMinY, boundsMaxX, boundsMaxY, a11)
         } finally {
             for (i in values.indices) values[i] = imguiKmpReadF32(a1, i)
             if (spec != null) for (i in spec.indices) spec[i] = imguiKmpReadF32(a11, i)
@@ -587,7 +607,7 @@ internal actual object Jni {
         val a10 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a10, spec.toFloat32Array())
         try {
-            return implot_plot_histogram_2d(s0, a1, a2, count, xBins, yBins, rangeXMin, rangeXMax, rangeYMin, rangeYMax, a10)
+            return imgui_kmp_implot_plot_histogram_2d(s0, a1, a2, count, xBins, yBins, rangeXMin, rangeXMax, rangeYMin, rangeYMax, a10)
         } finally {
             for (i in xs.indices) xs[i] = imguiKmpReadF32(a1, i)
             for (i in ys.indices) ys[i] = imguiKmpReadF32(a2, i)
@@ -607,7 +627,7 @@ internal actual object Jni {
         val a4 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a4, spec.toFloat32Array())
         try {
-            implot_plot_digital(s0, a1, a2, count, a4)
+            imgui_kmp_implot_plot_digital(s0, a1, a2, count, a4)
         } finally {
             for (i in xs.indices) xs[i] = imguiKmpReadF32(a1, i)
             for (i in ys.indices) ys[i] = imguiKmpReadF32(a2, i)
@@ -628,7 +648,7 @@ internal actual object Jni {
         val a8 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a8, spec.toFloat32Array())
         try {
-            implot_plot_pie_chart(p0, a1, count, x, y, radius, s6, angle0, a8)
+            imgui_kmp_implot_plot_pie_chart(p0, a1, count, x, y, radius, s6, angle0, a8)
         } finally {
             for (i in values.indices) values[i] = imguiKmpReadF32(a1, i)
             if (spec != null) for (i in spec.indices) spec[i] = imguiKmpReadF32(a8, i)
@@ -650,7 +670,7 @@ internal actual object Jni {
         val a5 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a5, spec.toFloat32Array())
         try {
-            implot_plot_bubbles(s0, a1, a2, a3, count, a5)
+            imgui_kmp_implot_plot_bubbles(s0, a1, a2, a3, count, a5)
         } finally {
             for (i in xs.indices) xs[i] = imguiKmpReadF32(a1, i)
             for (i in ys.indices) ys[i] = imguiKmpReadF32(a2, i)
@@ -672,7 +692,7 @@ internal actual object Jni {
         val a4 = if (spec == null) 0 else imguiKmpMalloc(spec.size * 4)
         if (spec != null) imguiKmpSetHeapF32(a4, spec.toFloat32Array())
         try {
-            implot_plot_polygon(s0, a1, a2, count, a4)
+            imgui_kmp_implot_plot_polygon(s0, a1, a2, count, a4)
         } finally {
             for (i in xs.indices) xs[i] = imguiKmpReadF32(a1, i)
             for (i in ys.indices) ys[i] = imguiKmpReadF32(a2, i)
@@ -902,7 +922,7 @@ internal actual object Jni {
         val a1 = imguiKmpMalloc(cols.size * 4)
         imguiKmpSetHeapF32(a1, cols.toFloat32Array())
         try {
-            return implot_add_colormap(s0, a1, cols.size)
+            return implot_add_colormap(s0, a1, cols.size / 4)
         } finally {
             for (i in cols.indices) cols[i] = imguiKmpReadF32(a1, i)
             imguiKmpFree(s0)

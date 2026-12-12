@@ -748,7 +748,17 @@ val generateWasmShim = tasks.register<Exec>("generateWasmShim") {
         rootDir.absolutePath,
         wasmOutput.absolutePath,
     )
-    inputs.file(jniDir.resolve("c_api/imgui_c.h"))
+    // The generator parses every C API header plus the struct table, so any of
+    // them changing must regenerate the shim and the export list.
+    inputs.files(
+        listOf(
+            "imgui_c.h", "implot_c.h", "implot3d_c.h", "markdown_c.h",
+            "node_editor_c.h", "memory_editor_c.h", "multi_context_compositor_c.h",
+            "imgui_kmp_structs.h", "imgui_kmp_manual.h", "imgui_kmp_markdown.h",
+            "imgui_kmp_spec.h",
+        ).map { jniDir.resolve("c_api/$it") },
+    )
+    inputs.file(wasmSourceDir.resolve("implot3d_points.json"))
     inputs.file(wasmSourceDir.resolve("gen_wasm_shim.py"))
     outputs.file(File(wasmOutput, "imgui_kmp_shim.cpp"))
     outputs.file(File(wasmOutput, "imgui_kmp_exports.js"))
@@ -784,7 +794,14 @@ val linkWasmImgui = tasks.register<Exec>("linkWasmImgui") {
         )
     }
     inputs.file(File(wasmOutput, "imgui_kmp_shim.cpp"))
+    inputs.file(File(wasmOutput, "imgui_kmp_exports.js"))
     inputs.file(File(wasmNativeOutput, "libimgui.a"))
+    // The shim includes these hand-written/generated headers directly.
+    inputs.files(
+        jniDir.resolve("c_api/imgui_kmp_structs.h"),
+        jniDir.resolve("c_api/imgui_kmp_manual.h"),
+        jniDir.resolve("c_api/imgui_kmp_markdown.h"),
+    )
     outputs.file(File(wasmOutput, "imgui_wasm.js"))
     outputs.file(File(wasmOutput, "imgui_wasm.wasm"))
 }
@@ -797,6 +814,17 @@ val assembleWasmAssets = tasks.register<Copy>("assembleWasmAssets") {
     from(wasmOutput) { include("imgui_wasm.js", "imgui_wasm.wasm", "imgui_kmp_exports.js") }
     from(wasmSourceDir) { include("imgui_kmp_glue.js") }
     into(layout.buildDirectory.dir("wasm/assets"))
+    // Without Emscripten the link tasks are skipped; fail loudly instead of
+    // packaging a stale (or empty) module.
+    doFirst {
+        val output = layout.buildDirectory.dir("wasm/assets").get().asFile
+        if (!File(wasmOutput, "imgui_wasm.js").isFile || !File(wasmOutput, "imgui_wasm.wasm").isFile) {
+            throw GradleException(
+                "imgui_wasm.js/.wasm are missing: set EMSDK or -Pwasm.emsdk=<emsdk> " +
+                    "and run :imgui-kmp:linkWasmImgui",
+            )
+        }
+    }
 }
 
 // ==================== npm package ====================
@@ -851,8 +879,8 @@ tasks.register<Exec>("publishWasmNpm") {
     dependsOn("assembleWasmNpm")
     workingDir = wasmNpmDir
     // The token lives in ~/.gradle/gradle.properties (next to the Maven
-    // Central entries); CI writes it there from the NPM_PUBLISH_KEY secret.
-    // -Pnpm.publish.key=<token> overrides it for one-off runs.
+    // Central entries); -Pnpm.publish.key=<token> overrides it for one-off
+    // runs. Publishing is a manual step (no Actions job wired up).
     val npmKey = providers.gradleProperty("npm.publish.key")
     doFirst {
         val key = npmKey.orNull?.takeIf { it.isNotBlank() }

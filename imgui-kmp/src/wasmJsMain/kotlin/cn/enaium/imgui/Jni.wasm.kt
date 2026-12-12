@@ -247,6 +247,7 @@ private external fun imgui_io_add_mouse_button_event(p0: Int, p1: Int, p2: Int)
 private external fun imgui_io_add_mouse_pos_event(p0: Int, p1: Float, p2: Float)
 private external fun imgui_io_add_mouse_wheel_event(p0: Int, p1: Float, p2: Float)
 private external fun imgui_io_get_backend_flags(p0: Int): Int
+private external fun imgui_io_get_config_dpi_scale_fonts(p0: Int): Int
 private external fun imgui_io_get_config_flags(p0: Int): Int
 private external fun imgui_io_get_delta_time(p0: Int): Float
 private external fun imgui_io_get_display_framebuffer_scale(p0: Int): Int
@@ -255,6 +256,7 @@ private external fun imgui_io_get_font_global_scale(p0: Int): Float
 private external fun imgui_io_get_fonts(p0: Int): Int
 private external fun imgui_io_get_ini_filename(p0: Int): Int
 private external fun imgui_io_set_backend_flags(p0: Int, p1: Int)
+private external fun imgui_io_set_config_dpi_scale_fonts(p0: Int, p1: Int)
 private external fun imgui_io_set_config_flags(p0: Int, p1: Int)
 private external fun imgui_io_set_delta_time(p0: Int, p1: Float)
 private external fun imgui_io_set_display_framebuffer_scale(p0: Int, p1: Float, p2: Float)
@@ -1750,8 +1752,10 @@ internal actual object Jni {
         val size = initial.size + 4096
         val buffer = imguiKmpMalloc(size)
         imguiKmpSetHeapU8(buffer, initial.toInt8Array())
+        imguiKmpSetHeapU8(buffer + initial.size, ByteArray(1).toInt8Array())
         try {
-            return if (imgui_input_text(labelPtr, buffer, size, flags) != 0) readUtf8(buffer, size) else null
+            imgui_input_text(labelPtr, buffer, size, flags)
+            return readUtf8(buffer, size)
         } finally {
             imguiKmpFree(buffer)
             imguiKmpFree(labelPtr)
@@ -1763,8 +1767,10 @@ internal actual object Jni {
         val size = initial.size + 4096
         val buffer = imguiKmpMalloc(size)
         imguiKmpSetHeapU8(buffer, initial.toInt8Array())
+        imguiKmpSetHeapU8(buffer + initial.size, ByteArray(1).toInt8Array())
         try {
-            return if (imgui_kmp_input_text_multiline(labelPtr, buffer, size, w, h, flags) != 0) readUtf8(buffer, size) else null
+            imgui_kmp_input_text_multiline(labelPtr, buffer, size, w, h, flags)
+            return readUtf8(buffer, size)
         } finally {
             imguiKmpFree(buffer)
             imguiKmpFree(labelPtr)
@@ -1777,8 +1783,10 @@ internal actual object Jni {
         val size = initial.size + 4096
         val buffer = imguiKmpMalloc(size)
         imguiKmpSetHeapU8(buffer, initial.toInt8Array())
+        imguiKmpSetHeapU8(buffer + initial.size, ByteArray(1).toInt8Array())
         try {
-            return if (imgui_input_text_with_hint(labelPtr, hintPtr, buffer, size, flags) != 0) readUtf8(buffer, size) else null
+            imgui_input_text_with_hint(labelPtr, hintPtr, buffer, size, flags)
+            return readUtf8(buffer, size)
         } finally {
             imguiKmpFree(buffer)
             imguiKmpFree(hintPtr)
@@ -2500,6 +2508,12 @@ internal actual object Jni {
     actual fun ioSetDeltaTime(io: Long, dt: Float) {
         imgui_io_set_delta_time(io.toInt(), dt)
     }
+    actual fun ioSetConfigDpiScaleFonts(io: Long, value: Boolean) {
+        imgui_io_set_config_dpi_scale_fonts(io.toInt(), if (value) 1 else 0)
+    }
+    actual fun ioGetConfigDpiScaleFonts(io: Long): Boolean {
+        return imgui_io_get_config_dpi_scale_fonts(io.toInt()) != 0
+    }
     actual fun ioSetConfigFlags(io: Long, flags: Int) {
         imgui_io_set_config_flags(io.toInt(), flags)
     }
@@ -2606,12 +2620,11 @@ internal actual object Jni {
     actual fun fontsAddFontFromFileTTFRanges(atlas: Long, path: String, name: String?, mergeMode: Boolean, pixelSnapH: Boolean, oversampleH: Int, oversampleV: Int, sizePixels: Float, glyphOffsetX: Float, glyphOffsetY: Float, glyphMinAdvanceX: Float, glyphMaxAdvanceX: Float, rasterizerMultiply: Float, rasterizerDensity: Float, extraSizeScale: Float, glyphRanges: IntArray): Long {
         val s1 = imguiKmpAllocString(path)
         val s2 = imguiKmpAllocString(name)
-        val a15 = imguiKmpMalloc(glyphRanges.size * 4)
-        imguiKmpSetHeapI32(a15, glyphRanges.toInt32Array())
+        val a15 = imguiKmpMalloc(glyphRanges.size * 2)
+        imguiKmpSetHeapU8(a15, ByteArray(glyphRanges.size * 2) { i -> val v = glyphRanges[i / 2]; if (i % 2 == 0) v.toByte() else (v shr 8).toByte() }.toInt8Array())
         try {
             return imgui_font_atlas_add_font_from_file_ttf_ranges(atlas.toInt(), s1, s2, if (mergeMode) 1 else 0, if (pixelSnapH) 1 else 0, oversampleH, oversampleV, sizePixels, glyphOffsetX, glyphOffsetY, glyphMinAdvanceX, glyphMaxAdvanceX, rasterizerMultiply, rasterizerDensity, extraSizeScale, a15).toLong()
         } finally {
-            for (i in glyphRanges.indices) glyphRanges[i] = imguiKmpReadI32(a15, i)
             imguiKmpFree(s1)
             imguiKmpFree(s2)
             imguiKmpFree(a15)

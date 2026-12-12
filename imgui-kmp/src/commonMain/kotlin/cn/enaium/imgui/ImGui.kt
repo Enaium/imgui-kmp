@@ -353,6 +353,13 @@ interface ImGuiIO {
     var displaySize: ImVec2
     var displayFramebufferScale: ImVec2
     var deltaTime: Float
+    /**
+     * imgui 1.93 automatically derives [ImGuiStyle.fontScaleDpi] from the
+     * monitor DPI when this is on. The SDL backends rasterize fonts at the
+     * framebuffer density themselves, so they turn it off.
+     */
+    var configDpiScaleFonts: Boolean
+
     var configFlags: Int
 
     /** Renderer capabilities, see [ImGuiBackendFlags]. */

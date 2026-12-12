@@ -180,6 +180,7 @@ void implot_colormap_icon(int cmap);
 // Color maps (misc)
 // =========================================================================
 
+/* Registers a colormap; cols holds col_count RGBA quads (4 floats per color). */
 int implot_add_colormap(const char* name, const float* cols, int col_count);
 void implot_item_icon(uint32_t col);
 uint32_t implot_get_last_item_color(void);

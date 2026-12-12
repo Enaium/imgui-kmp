@@ -96,6 +96,10 @@ def generateWasmPage = tasks.register("generateWasmPage") {
     def template = rootProject.layout.projectDirectory.file("gradle/wasm-example/index.html")
     def title = "imgui-kmp $moduleName (wasm)"
     def output = layout.buildDirectory.dir("generated/wasmPage")
+    inputs.file(template)
+    inputs.property("pageTitle", title)
+    inputs.property("pageModule", moduleName)
+    inputs.property("pageExtra", [extraNpm, extraNpmGlue, extraNpmInit].toString())
     outputs.dir(output)
     doLast {
         def dir = output.get().asFile
